@@ -64,7 +64,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return body as T;
 }
 
-export const fetchSuperAgentOverview = (status: 'open' | 'resolved' | '' = 'open') =>
+export const fetchSuperAgentOverview = (status: 'open' | 'resolved' | 'closed' | '' = 'open') =>
   request<SuperAgentOverview>(`/incidents${status ? `?status=${status}` : ''}`);
 
 export const fetchSuperAgentIncident = (id: string) =>

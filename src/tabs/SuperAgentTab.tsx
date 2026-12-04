@@ -18,7 +18,7 @@ const STATUS_LABELS: Record<string, string> = {
 };
 const EVENT_LABELS: Record<string, string> = {
   'incident.opened': 'Incident opened from a product report', 'incident.reported_again': 'Reported again', 'incident.guidance': 'Guidance found',
-  'incident.resolved': 'Resolved: the owner reconnected', 'action.proposed': 'Action proposed', 'action.approved': 'Approved',
+  'incident.resolved': 'Resolved: the owner reconnected', 'incident.closed': 'Closed: the owner removed the mailbox', 'action.proposed': 'Action proposed', 'action.approved': 'Approved',
   'action.rejected': 'Rejected', 'action.retried': 'Retried', 'action.cancelled': 'Withdrawn', 'action.blocked': 'Blocked by policy',
   'action.send_done': 'Sent to the product', 'action.send_retry': 'Send failed, will retry', 'action.send_exception': 'Send failed, needs a person',
 };
@@ -31,7 +31,7 @@ function dateTime(value?: string | null) {
 
 /** Super Agent: incidents reported by Trade, actions waiting for approval, and the exception queue. */
 export function SuperAgentTab() {
-  const [status, setStatus] = useState<'open' | 'resolved' | ''>('open');
+  const [status, setStatus] = useState<'open' | 'resolved' | 'closed' | ''>('open');
   const [overview, setOverview] = useState<SuperAgentOverview | null>(null);
   const [loading, setLoading] = useState(true), [busy, setBusy] = useState(false);
   const [error, setError] = useState(''), [message, setMessage] = useState('');
@@ -80,7 +80,7 @@ export function SuperAgentTab() {
     {overview?.paused && <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">The Super Agent is paused. Reports are still recorded and you can approve actions, but nothing is sent until you resume.</div>}
 
     <div className="grid gap-3 sm:grid-cols-3">
-      <Metric icon={<AlertTriangle className="h-4 w-4" />} label={status === 'resolved' ? 'Resolved incidents' : status === 'open' ? 'Open incidents' : 'Incidents'} value={incidents.length} />
+      <Metric icon={<AlertTriangle className="h-4 w-4" />} label={status === 'resolved' ? 'Resolved incidents' : status === 'closed' ? 'Closed incidents' : status === 'open' ? 'Open incidents' : 'Incidents'} value={incidents.length} />
       <Metric icon={<Check className="h-4 w-4" />} label="Waiting for approval" value={waiting} />
       <Metric icon={<RotateCcw className="h-4 w-4" />} label="Exception queue" value={overview?.exceptions.length ?? 0} />
     </div>
@@ -100,7 +100,7 @@ export function SuperAgentTab() {
     <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
         <h3 className="text-sm font-semibold text-slate-900">Incidents</h3>
-        <div className="inline-flex w-fit rounded-xl bg-slate-100 p-1">{([['open', 'Open'], ['resolved', 'Resolved'], ['', 'All']] as const).map(([value, label]) => <button key={label} type="button" onClick={() => setStatus(value)} className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${status === value ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`}>{label}</button>)}</div>
+        <div className="inline-flex w-fit rounded-xl bg-slate-100 p-1">{([['open', 'Open'], ['resolved', 'Resolved'], ['closed', 'Closed'], ['', 'All']] as const).map(([value, label]) => <button key={label} type="button" onClick={() => setStatus(value)} className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${status === value ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`}>{label}</button>)}</div>
       </div>
       {loading && !overview ? <p className="py-12 text-center text-sm text-slate-500">Loading incidents…</p>
         : incidents.length === 0 ? <p className="py-12 text-center text-sm text-slate-500">No incidents. Trade reports appear here once the agent link is turned on and the database script is applied.</p>
@@ -110,9 +110,9 @@ export function SuperAgentTab() {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <button type="button" onClick={() => void toggle(incident.id)} className="flex items-start gap-2 text-left">
                 <ChevronDown className={`mt-0.5 h-4 w-4 shrink-0 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
-                <span><span className="font-semibold text-slate-800">{KIND_LABELS[incident.kind] ?? incident.kind}</span><span className="block text-xs text-slate-500">Trade business {incident.businessId} · opened {dateTime(incident.openedAt)}{incident.resolvedAt ? ` · resolved ${dateTime(incident.resolvedAt)}` : ''}</span></span>
+                <span><span className="font-semibold text-slate-800">{KIND_LABELS[incident.kind] ?? incident.kind}</span><span className="block text-xs text-slate-500">Trade business {incident.businessId} · opened {dateTime(incident.openedAt)}{incident.resolvedAt ? ` · ${incident.status === 'closed' ? 'closed' : 'resolved'} ${dateTime(incident.resolvedAt)}` : ''}</span></span>
               </button>
-              <span className={`rounded-full px-2 py-1 text-xs font-medium ${incident.status === 'open' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}`}>{incident.status === 'open' ? 'Open' : 'Resolved'}</span>
+              <span className={`rounded-full px-2 py-1 text-xs font-medium ${incident.status === 'open' ? 'bg-amber-100 text-amber-800' : incident.status === 'closed' ? 'bg-slate-100 text-slate-700' : 'bg-emerald-100 text-emerald-800'}`}>{incident.status === 'open' ? 'Open' : incident.status === 'closed' ? 'Closed' : 'Resolved'}</span>
             </div>
             <ul className="mt-3 space-y-2 pl-6">{incident.actions.map(action => <li key={action.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-2 text-sm">
               <span><span className="font-medium text-slate-800">{ACTION_LABELS[action.type] ?? action.type}</span>
