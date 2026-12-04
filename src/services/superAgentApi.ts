@@ -70,6 +70,15 @@ export const fetchSuperAgentOverview = (status: 'open' | 'resolved' | 'closed' |
 export const fetchSuperAgentIncident = (id: string) =>
   request<{ incident: SuperAgentIncident; actions: SuperAgentAction[]; audit: SuperAgentAuditEntry[] }>(`/incidents/${encodeURIComponent(id)}`);
 
+/** Published passages of the incident's business, as plain text. Read only: nothing reaches the owner. */
+export interface SuperAgentKnowledgeAnswer {
+  status: 'FOUND' | 'NO_MATCH';
+  passages: { title: string; text: string }[];
+}
+
+export const searchIncidentKnowledge = (incidentId: string, question: string) =>
+  request<SuperAgentKnowledgeAnswer>(`/incidents/${encodeURIComponent(incidentId)}/knowledge-search`, { method: 'POST', body: JSON.stringify({ question }) });
+
 export const approveSuperAgentAction = (id: string, note = '') =>
   request<{ action: SuperAgentAction }>(`/actions/${encodeURIComponent(id)}/approve`, { method: 'POST', body: JSON.stringify({ note }) });
 
