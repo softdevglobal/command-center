@@ -56,6 +56,9 @@ const AuditLogsTab = lazy(() =>
 const AiAgentActivityTab = lazy(() =>
   import('@/tabs/AiAgentActivityTab').then((m) => ({ default: m.AiAgentActivityTab })),
 );
+const SuperAgentTab = lazy(() =>
+  import('@/tabs/SuperAgentTab').then((m) => ({ default: m.SuperAgentTab })),
+);
 const SophieInboxTab = lazy(() =>
   import('@/tabs/SophieInboxTab').then((m) => ({ default: m.SophieInboxTab })),
 );
@@ -203,6 +206,7 @@ export default function DashboardPage({ session, permissions, onSignOut }: Dashb
       if (key === 'clients') return permissions.canViewClientsTab;
       if (key === 'did-mappings') return permissions.canManageDIDMappings;
       if (key === 'ai-agent-activity') return permissions.canViewAuditLogs;
+      if (key === 'super-agent') return permissions.canViewAuditLogs;
       if (key === 'sophie-inbox') return permissions.canViewAuditLogs;
       if (key === 'audit-logs') return permissions.canViewAuditLogs;
       if (key === 'attendance' || key === 'leave-requests' || key === 'shift-schedule') return permissions.canViewAttendanceTab;
@@ -800,6 +804,9 @@ export default function DashboardPage({ session, permissions, onSignOut }: Dashb
               )}
               {d.selectedTab === 'ai-agent-activity' && (
                 <AiAgentActivityTab />
+              )}
+              {d.selectedTab === 'super-agent' && (
+                <SuperAgentTab />
               )}
               {d.selectedTab === 'sophie-inbox' && (
                 <SophieInboxTab />

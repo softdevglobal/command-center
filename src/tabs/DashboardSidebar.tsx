@@ -24,6 +24,7 @@ import {
   Phone,
   PhoneForwarded,
   Radio,
+  ShieldCheck,
   Target,
   Users,
   UserPlus,
@@ -119,6 +120,7 @@ const NAV_ITEMS: SidebarEntry[] = [
   },
   { kind: 'item', key: 'did-mappings', label: 'DID Mappings', icon: PhoneForwarded, perm: 'canManageDIDMappings' },
   { kind: 'item', key: 'ai-agent-activity', label: 'AI Agent Activity', icon: Bot, perm: 'canViewAuditLogs' },
+  { kind: 'item', key: 'super-agent', label: 'Super Agent', icon: ShieldCheck, perm: 'canViewAuditLogs' },
   { kind: 'item', key: 'sophie-inbox', label: 'Sophie Inbox', icon: Mail, perm: 'canViewAuditLogs' },
   { kind: 'item', key: 'audit-logs', label: 'Audit Logs', icon: History, perm: 'canViewAuditLogs' },
 ];
