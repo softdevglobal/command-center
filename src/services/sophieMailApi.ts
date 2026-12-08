@@ -46,7 +46,7 @@ export async function sendSophieReply(messageId: string, content: string): Promi
 
 export interface SophieBusinessKnowledgeInput {
   scope: 'bms_pros' | 'business';
-  product: 'all' | 'black' | 'trade';
+  product: 'all' | 'black' | 'pink' | 'trade';
   businessName: string;
   title: string;
   content: string;
@@ -110,7 +110,7 @@ export async function testSophieKnowledgeSearch(questions: string[]): Promise<So
 }
 
 export interface SophiePlanFactInput {
-  planKey: string; name: string; priceCents: number; currency: 'AUD'; billingPeriod: 'week' | 'month' | 'year' | 'once';
+  planKey: string; name: string; priceCents: number; currency: 'AUD'; billingPeriod: 'week' | '4weeks' | 'month' | 'year' | 'once';
   trialDays: number | null; includes: string; limits: string; notes: string; validFrom: string | null; validTo: string | null; published: boolean;
 }
 export type SophiePlanFact = SophiePlanFactInput & { id: string; updatedAt: string };
