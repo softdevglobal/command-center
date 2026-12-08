@@ -68,7 +68,61 @@ export async function fetchSophieBusinessKnowledge(): Promise<SophieBusinessKnow
   return (await request<{ data: SophieBusinessKnowledge[] }>('/knowledge')).data;
 }
 
-export async function saveSophieBusinessKnowledge(id: string | null, input: SophieBusinessKnowledgeInput): Promise<SophieBusinessKnowledge> {
+export interface SophieSaveResult {
+  data: SophieBusinessKnowledge;
+  warning?: string;
+  historyWarning?: string;
+  similar?: { knowledgeId: string; title: string }[];
+}
+
+export async function saveSophieBusinessKnowledge(id: string | null, input: SophieBusinessKnowledgeInput): Promise<SophieSaveResult> {
   const path = id ? `/knowledge/${encodeURIComponent(id)}` : '/knowledge';
-  return (await request<{ data: SophieBusinessKnowledge }>(path, { method: id ? 'PUT' : 'POST', body: JSON.stringify(input) })).data;
+  return request<SophieSaveResult>(path, { method: id ? 'PUT' : 'POST', body: JSON.stringify(input) });
+}
+
+export interface SophieKnowledgeVersion { id: string; savedAt: string; versionUpdatedAt: string; title: string; content: string; published: boolean }
+
+export async function fetchSophieKnowledgeVersions(id: string): Promise<SophieKnowledgeVersion[]> {
+  return (await request<{ data: SophieKnowledgeVersion[] }>(`/knowledge/${encodeURIComponent(id)}/versions`)).data;
+}
+
+export async function restoreSophieKnowledgeVersion(id: string, versionId: string): Promise<SophieSaveResult> {
+  return request<SophieSaveResult>(`/knowledge/${encodeURIComponent(id)}/restore`, { method: 'POST', body: JSON.stringify({ versionId }) });
+}
+
+export interface SophieMissedQuestion { question: string; count: number; lastAsked: string; lowConfidence: number; noMatch: number }
+
+export async function fetchSophieKnowledgeGaps(days = 30): Promise<SophieMissedQuestion[]> {
+  return (await request<{ data: SophieMissedQuestion[] }>(`/knowledge/gaps?days=${days}`)).data;
+}
+
+export interface SophieTestSearchResult {
+  question: string;
+  status: 'FOUND' | 'NO_MATCH' | 'UNAVAILABLE';
+  confidence: 'high' | 'low' | null;
+  passages: { title: string; text: string }[];
+  topics: string[];
+  stats: { meaning: string; text: string; retried: boolean; closestDistance: number | null; ms: number } | null;
+}
+
+export async function testSophieKnowledgeSearch(questions: string[]): Promise<SophieTestSearchResult[]> {
+  return (await request<{ data: SophieTestSearchResult[] }>('/knowledge/test-search', { method: 'POST', body: JSON.stringify({ questions }) })).data;
+}
+
+export interface SophiePlanFactInput {
+  planKey: string; name: string; priceCents: number; currency: 'AUD'; billingPeriod: 'week' | 'month' | 'year' | 'once';
+  trialDays: number | null; includes: string; limits: string; notes: string; validFrom: string | null; validTo: string | null; published: boolean;
+}
+export type SophiePlanFact = SophiePlanFactInput & { id: string; updatedAt: string };
+
+export async function fetchSophiePlanFacts(): Promise<SophiePlanFact[]> {
+  return (await request<{ data: SophiePlanFact[] }>('/facts')).data;
+}
+
+export async function saveSophiePlanFact(id: string | null, input: SophiePlanFactInput): Promise<SophiePlanFact> {
+  return (await request<{ data: SophiePlanFact }>(id ? `/facts/${encodeURIComponent(id)}` : '/facts', { method: id ? 'PUT' : 'POST', body: JSON.stringify(input) })).data;
+}
+
+export async function deleteSophiePlanFact(id: string): Promise<void> {
+  await request(`/facts/${encodeURIComponent(id)}`, { method: 'DELETE' });
 }
