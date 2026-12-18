@@ -24,7 +24,12 @@ export function CallScriptsPanel() {
 
   useEffect(() => { void load(); }, [load]);
 
-  if (error) return <p role="alert" className="text-sm text-destructive">{error}</p>;
+  if (error) return (
+    <div className="space-y-2">
+      <p role="alert" className="text-sm text-destructive">{error}</p>
+      <button type="button" className="rounded-lg border px-3 py-2 text-sm" onClick={() => { setOverview(null); void load(); }}>Try again</button>
+    </div>
+  );
   if (!overview) return <p className="text-sm text-muted-foreground">Loading call scripts…</p>;
 
   const item = overview.keys.find((key) => key.key === selected) ?? overview.keys[0];

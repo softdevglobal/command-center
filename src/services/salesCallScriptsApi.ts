@@ -64,15 +64,41 @@ export class CallScriptsError extends Error {
   constructor(message: string, readonly status: number, readonly code: string) { super(message); }
 }
 
+/** How long the page waits for the server before it says so, instead of showing "Loading…" for ever. */
+const REQUEST_TIMEOUT_MS = 20_000;
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await apiFetch(`${API_BASE}/super-admin/sales-call-scripts${path}`, {
-    ...init,
-    headers: { Accept: 'application/json', ...(init?.body ? { 'Content-Type': 'application/json' } : {}), ...init?.headers },
-    logoutOnUnauthorized: false,
-    logoutOnSessionExpired: false,
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      // Reject first: aborting makes the request itself fail at once, and that must not be mistaken for a network error.
+      reject(new CallScriptsError('The server did not answer within 20 seconds. Check that the backend is running the Call scripts update and can reach its database, then try again.', 0, 'TIMEOUT'));
+      controller.abort();
+    }, REQUEST_TIMEOUT_MS);
   });
+  let response: Response;
+  try {
+    response = await Promise.race([
+      apiFetch(`${API_BASE}/super-admin/sales-call-scripts${path === '/' ? '' : path}`, {
+        ...init,
+        signal: controller.signal,
+        headers: { Accept: 'application/json', ...(init?.body ? { 'Content-Type': 'application/json' } : {}), ...init?.headers },
+        logoutOnUnauthorized: false,
+        logoutOnSessionExpired: false,
+      }),
+      timeout,
+    ]);
+  } catch (err) {
+    if (err instanceof CallScriptsError) throw err;
+    throw new CallScriptsError('Could not reach the server. Check your connection and that the backend is running, then try again.', 0, 'NETWORK');
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
   const body = await response.json().catch(() => null);
   if (!response.ok) throw new CallScriptsError(body?.error || `Call scripts request failed (${response.status}).`, response.status, typeof body?.code === 'string' ? body.code : '');
+  // A successful answer that is not data (for example the web app's own page, when the request never reached the backend) must not look like "no data".
+  if (body === null || typeof body !== 'object') throw new CallScriptsError('The server answered with a web page instead of call script data. The request is probably not reaching the backend.', response.status, 'BAD_RESPONSE');
   return body as T;
 }
 

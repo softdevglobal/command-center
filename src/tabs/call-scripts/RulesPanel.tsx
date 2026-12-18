@@ -23,7 +23,12 @@ export function RulesPanel() {
   }, []);
   useEffect(() => { void load(); }, [load]);
 
-  if (error) return <p role="alert" className="text-sm text-destructive">{error}</p>;
+  if (error) return (
+    <div className="space-y-2">
+      <p role="alert" className="text-sm text-destructive">{error}</p>
+      <button type="button" className="rounded-lg border px-3 py-2 text-sm" onClick={() => { setOverview(null); void load(); }}>Try again</button>
+    </div>
+  );
   if (!overview) return <p className="text-sm text-muted-foreground">Loading rules…</p>;
   const item = overview.items.find((entry) => entry.key === selected) ?? overview.items[0];
   const badge = (entry: RuleItem) => entry.draft ? 'Draft' : entry.published && (entry.published.text !== null || (entry.published.data?.length ?? 0) > 0) ? `Customised v${entry.published.version}` : 'Built-in';
