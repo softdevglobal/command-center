@@ -5,10 +5,11 @@ import {
   type SophieBusinessKnowledge, type SophieBusinessKnowledgeInput, type SophieKnowledgeVersion, type SophieSaveResult,
 } from '@/services/sophieMailApi';
 import { SophieGapsPanel, SophiePlanFactsPanel, SophieTestSearchPanel } from '@/tabs/SophieKnowledgeTools';
+import { CallScriptsPanel } from '@/tabs/call-scripts/CallScriptsPanel';
 
-type Section = 'information' | 'test' | 'gaps' | 'prices';
+type Section = 'information' | 'test' | 'gaps' | 'prices' | 'scripts';
 const sections: { id: Section; label: string }[] = [
-  { id: 'information', label: 'Information' }, { id: 'test', label: 'Test search' }, { id: 'gaps', label: 'Unanswered questions' }, { id: 'prices', label: 'Plan prices' },
+  { id: 'information', label: 'Information' }, { id: 'test', label: 'Test search' }, { id: 'gaps', label: 'Unanswered questions' }, { id: 'prices', label: 'Plan prices' }, { id: 'scripts', label: 'Call scripts' },
 ];
 
 export function SophieBusinessKnowledgePanel() {
@@ -23,6 +24,7 @@ export function SophieBusinessKnowledgePanel() {
       {section === 'test' && <SophieTestSearchPanel />}
       {section === 'gaps' && <SophieGapsPanel />}
       {section === 'prices' && <SophiePlanFactsPanel />}
+      {section === 'scripts' && <CallScriptsPanel />}
     </div>
   );
 }
