@@ -277,7 +277,7 @@ export async function syncSupabaseAuthSession(
   });
 
   if (error) {
-    console.warn('[api] Could not sync Supabase auth session:', error.message);
+    throw new Error(`Dashboard Supabase session could not be established: ${error.message}. Check that the API and dashboard use the same Supabase project.`);
   }
 }
 
@@ -325,9 +325,17 @@ function initAuthTokenSync(): void {
 
 initAuthTokenSync();
 
-export function clearAuthStorage(): void {
+export function clearAuthStorage(options: { localOnly?: boolean } = {}): void {
   Object.values(AUTH_STORAGE_KEYS).forEach((key) => localStorage.removeItem(key));
-  void supabase.auth.signOut();
+  if (options.localOnly) {
+    // A token from another Supabase project cannot be revoked by this one.
+    // Remove the SDK's local session without making a failing logout request.
+    const projectRef = new URL(import.meta.env.VITE_SUPABASE_URL).hostname.split('.')[0];
+    localStorage.removeItem(`sb-${projectRef}-auth-token`);
+    localStorage.removeItem(`sb-${projectRef}-auth-token-code-verifier`);
+  } else {
+    void supabase.auth.signOut();
+  }
 }
 
 function setSessionExpiredNotice(shouldShow: boolean): void {
@@ -375,10 +383,15 @@ export async function login(email: string, password: string): Promise<LoginRespo
 
   const body = (await res.json()) as LoginResponse;
   storeAuthSession(body);
-  await syncSupabaseAuthSession({
-    accessToken: body.access_token,
-    refreshToken: body.refresh_token,
-  });
+  try {
+    await syncSupabaseAuthSession({
+      accessToken: body.access_token,
+      refreshToken: body.refresh_token,
+    });
+  } catch (error) {
+    clearAuthStorage({ localOnly: true });
+    throw error;
+  }
   return body;
 }
 
