@@ -138,7 +138,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     async function restoreSession() {
       if (!getAccessToken()) {
-        clearAuthStorage();
+        clearAuthStorage({ localOnly: true });
         resetAuthState();
         setIsLoading(false);
         return;
@@ -158,7 +158,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         localStorage.setItem('agentType', me.agentType ?? '');
       } catch {
         if (!cancelled) {
-          clearAuthStorage();
+          clearAuthStorage({ localOnly: true });
           resetAuthState();
         }
       } finally {

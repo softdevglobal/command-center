@@ -1,4 +1,4 @@
-project_id = "kcmopdntriyepywgphfz"
+project_id = "vipyxbpqoagvbwwjnxmd"
 
 # Functions below verify the caller in-function (session JWT + role check), so the
 # gateway check is redundant for them but harmless where enabled.
