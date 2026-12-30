@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import { fetchScriptOverview, fetchScriptUses, type ScriptOverview, type ScriptUse } from '@/services/salesCallScriptsApi';
 import { CallScriptEditor } from '@/tabs/call-scripts/CallScriptEditor';
+import { DemoMatchingPanel } from '@/tabs/call-scripts/DemoMatchingPanel';
+import { DiscoveryQuestionsPanel } from '@/tabs/call-scripts/DiscoveryQuestionsPanel';
 import { RulesPanel } from '@/tabs/call-scripts/RulesPanel';
 
-/** Sophie Inbox > Information > Call scripts: how Tinara opens and behaves on each kind of call. Everything starts as the built-in default. */
+/** Business information > Call scripts: how Tinara opens and behaves on each kind of call. Everything starts as the built-in default. */
 export function CallScriptsPanel() {
   const [overview, setOverview] = useState<ScriptOverview | null>(null);
   const [uses, setUses] = useState<ScriptUse[]>([]);
   const [selected, setSelected] = useState('intro');
-  const [view, setView] = useState<'types' | 'rules'>('types');
+  const [view, setView] = useState<'types' | 'rules' | 'discovery' | 'demo-matching'>('types');
   const [error, setError] = useState('');
 
   const load = useCallback(async () => {
@@ -49,9 +51,11 @@ export function CallScriptsPanel() {
       )}
       <div role="tablist" aria-label="Call scripts view" className="flex flex-wrap gap-2">
         <button type="button" role="tab" aria-selected={view === 'types'} onClick={() => setView('types')} className={`rounded-lg border px-3 py-2 text-sm ${view === 'types' ? 'bg-primary font-semibold text-primary-foreground' : ''}`}>Call types</button>
+        <button type="button" role="tab" aria-selected={view === 'discovery'} onClick={() => setView('discovery')} className={`rounded-lg border px-3 py-2 text-sm ${view === 'discovery' ? 'bg-primary font-semibold text-primary-foreground' : ''}`}>Discovery questions</button>
+        <button type="button" role="tab" aria-selected={view === 'demo-matching'} onClick={() => setView('demo-matching')} className={`rounded-lg border px-3 py-2 text-sm ${view === 'demo-matching' ? 'bg-primary font-semibold text-primary-foreground' : ''}`}>Demo matching</button>
         <button type="button" role="tab" aria-selected={view === 'rules'} onClick={() => setView('rules')} className={`rounded-lg border px-3 py-2 text-sm ${view === 'rules' ? 'bg-primary font-semibold text-primary-foreground' : ''}`}>Rules (advanced)</button>
       </div>
-      {view === 'rules' ? <RulesPanel /> : (
+      {view === 'discovery' ? <DiscoveryQuestionsPanel /> : view === 'demo-matching' ? <DemoMatchingPanel /> : view === 'rules' ? <RulesPanel /> : (
       <div className="grid gap-4 lg:grid-cols-[16rem_1fr]">
         <nav aria-label="Call types" className="space-y-1">
           {overview.keys.filter((key) => !key.retired || key.published || key.draft).map((key) => (
