@@ -39,7 +39,7 @@ const groups: { id: string; label: string; hint: string; draft: Draft; match: (r
   { id: 'pink', label: 'Pink information', hint: 'BMS Pro Pink only', draft: { scope: 'bms_pros', product: 'pink' }, match: (row) => isBmsPros(row) && row.product === 'pink' },
   { id: 'business', label: 'Individual businesses', hint: 'Answers for one named business', draft: { scope: 'business', product: 'all' }, match: (row) => !isBmsPros(row) },
 ];
-const emptyEntry = (): SophieBusinessKnowledgeInput => ({ scope: 'bms_pros', product: 'all', businessName: '', title: '', content: '', published: false });
+const emptyEntry = (): SophieBusinessKnowledgeInput => ({ scope: 'bms_pros', product: 'all', businessName: '', title: '', content: '', source: '', owner: '', expiresAt: null, published: false });
 const fieldClass = 'w-full rounded-lg border bg-background px-3 py-2 text-sm';
 
 function SophieInformationEditor() {
@@ -74,7 +74,7 @@ function SophieInformationEditor() {
   const edit = (row: SophieBusinessKnowledge) => {
     setEditorOpen(true); setGroupId(groupOf(row));
     setEditingId(row.id);
-    setForm({ scope: row.scope, product: row.product, businessName: row.business_name, title: row.title, content: row.content, published: row.published });
+    setForm({ scope: row.scope, product: row.product, businessName: row.business_name, title: row.title, content: row.content, source: row.fact_source, owner: row.fact_owner, expiresAt: row.fact_expires_at, published: row.published });
     setError(''); setNotice(''); setVersions(null);
   };
 
@@ -101,7 +101,7 @@ function SophieInformationEditor() {
     try {
       const result = await restoreSophieKnowledgeVersion(editingId, version.id);
       afterSave(result, 'Restored the earlier version.');
-      setForm((previous) => ({ ...previous, title: result.data.title, content: result.data.content, published: result.data.published }));
+      setForm((previous) => ({ ...previous, title: result.data.title, content: result.data.content, source: result.data.fact_source, owner: result.data.fact_owner, expiresAt: result.data.fact_expires_at, published: result.data.published }));
     } catch (err) { setError(err instanceof Error ? err.message : 'Could not restore that version.'); }
     finally { setSaving(false); }
   };
@@ -111,14 +111,14 @@ function SophieInformationEditor() {
     setSaving(true); setError(''); setNotice('');
     try {
       const result = await saveSophieBusinessKnowledge(editingId, form);
-      afterSave(result, result.data.published ? 'Saved and published. Sophie can use this information in new email replies and calls.' : 'Saved as a draft. Sophie will not use this entry.');
+      afterSave(result, result.data.published ? 'Saved and published. Current knowledge searches and Sales Agent calls can use this entry.' : 'Saved as a draft. It will not be used for customer answers.');
     } catch (err) { setError(err instanceof Error ? err.message : 'Could not save business information.'); }
     finally { setSaving(false); }
   };
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">Add approved BMS Pros product details, plans, features and policies, or public answers for a named business. Sophie also reads current profiles and services for businesses configured in DID Mappings.</p>
+      <p className="text-sm text-muted-foreground">Manage the information used for approved customer answers. Add a source and owner to published BMS Pro Trade information, then choose an expiry date or keep it forever. Expired entries are removed automatically.</p>
       {error && <div role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</div>}
       {notice && <div role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</div>}
       {!editorOpen && <div className="space-y-4">
@@ -144,6 +144,8 @@ function SophieInformationEditor() {
               <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs ${row.published ? 'bg-emerald-100 text-emerald-800' : 'bg-neutral-100 text-neutral-600'}`}>{row.published ? 'Published' : 'Draft'}</span></span>
             {row.scope === 'business' && <span className="mt-1 text-xs font-medium text-muted-foreground">{row.business_name}</span>}
             <span className="mt-2 line-clamp-3 break-words text-xs text-muted-foreground">{row.content}</span>
+            {(row.scope === 'bms_pros' && (row.product === 'all' || row.product === 'trade')) && <span className="mt-3 text-xs text-muted-foreground">Source: {row.fact_source || 'Needs review'} · Owner: {row.fact_owner || 'Needs review'} · {row.fact_expires_at ? `Expires ${row.fact_expires_at}` : 'Keep forever'}</span>}
+            {(row.scope !== 'bms_pros' || !['all', 'trade'].includes(row.product)) && row.fact_expires_at && <span className="mt-3 text-xs text-muted-foreground">Expires {row.fact_expires_at}</span>}
             <span className="mt-3 text-xs text-muted-foreground">Updated {new Date(row.updated_at).toLocaleDateString()}</span>
           </button>)}
         </div>
@@ -159,7 +161,16 @@ function SophieInformationEditor() {
           {form.scope === 'business' && <label className="block space-y-1 text-sm font-medium">Full business name<input className={fieldClass} required minLength={3} maxLength={180} value={form.businessName} disabled={saving} onChange={(event) => setForm({ ...form, businessName: event.target.value })} /></label>}
           <label className="block space-y-1 text-sm font-medium">Title<input className={fieldClass} required minLength={3} maxLength={200} value={form.title} disabled={saving} placeholder="For example: Black subscription plans" onChange={(event) => setForm({ ...form, title: event.target.value })} /></label>
           <label className="block space-y-1 text-sm font-medium">Approved information<textarea className={fieldClass} required minLength={3} maxLength={12000} rows={12} value={form.content} disabled={saving} placeholder="Enter the accurate details Sophie may share with customers. Include relevant conditions, currency and billing periods for prices." onChange={(event) => setForm({ ...form, content: event.target.value })} /></label>
-          <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={form.published} disabled={saving} onChange={(event) => setForm({ ...form, published: event.target.checked })} /><span>Publish for customer replies<p className="mt-1 text-xs text-muted-foreground">Published text can be shared with customers. Clear this box to keep the entry as a draft or withdraw it.</p></span></label>
+          {form.scope === 'bms_pros' && (form.product === 'all' || form.product === 'trade') && <div className="grid gap-4 sm:grid-cols-2">
+            <label className="space-y-1 text-sm font-medium">Source<input className={fieldClass} required={form.published} maxLength={500} value={form.source} disabled={saving} placeholder="Approved product document or reference" onChange={(event) => setForm({ ...form, source: event.target.value })} /></label>
+            <label className="space-y-1 text-sm font-medium">Owner<input className={fieldClass} required={form.published} maxLength={180} value={form.owner} disabled={saving} placeholder="Person or team responsible for keeping it current" onChange={(event) => setForm({ ...form, owner: event.target.value })} /></label>
+          </div>}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="space-y-1 text-sm font-medium">Expiry<select className={fieldClass} value={form.expiresAt ? 'date' : 'forever'} disabled={saving} onChange={(event) => setForm({ ...form, expiresAt: event.target.value === 'date' ? (form.expiresAt || new Date().toISOString().slice(0, 10)) : null })}><option value="forever">Keep forever</option><option value="date">Delete after a date</option></select></label>
+            {form.expiresAt && <label className="space-y-1 text-sm font-medium">Delete after<input className={fieldClass} type="date" min={new Date().toISOString().slice(0, 10)} required value={form.expiresAt} disabled={saving} onChange={(event) => setForm({ ...form, expiresAt: event.target.value || null })} /></label>}
+          </div>
+          {form.expiresAt && <p className="text-xs text-muted-foreground">This entry stays available through {form.expiresAt}; it is then removed from customer-answer searches and automatically deleted.</p>}
+          <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={form.published} disabled={saving} onChange={(event) => setForm({ ...form, published: event.target.checked })} /><span>Publish for customer answers<p className="mt-1 text-xs text-muted-foreground">Published information can be used for answers. Clear this box to keep the entry as a draft or withdraw it.</p></span></label>
           <div className="flex gap-2">
             <button type="submit" disabled={saving || loading} className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"><Save className="h-4 w-4" />{saving ? 'Saving…' : 'Save information'}</button>
             {editingId && <button type="button" disabled={saving} onClick={() => void showVersions()} className="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm"><History className="h-4 w-4" /> History</button>}

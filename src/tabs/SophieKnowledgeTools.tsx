@@ -90,7 +90,7 @@ export function SophieGapsPanel() {
   );
 }
 
-const emptyFact = (): SophiePlanFactInput => ({ planKey: '', name: '', priceCents: 0, currency: 'AUD', billingPeriod: 'month', trialDays: null, includes: '', limits: '', notes: '', validFrom: null, validTo: null, published: false });
+const emptyFact = (): SophiePlanFactInput => ({ planKey: '', name: '', priceCents: 0, currency: 'AUD', billingPeriod: '4weeks', trialDays: null, includes: '', limits: '', notes: '', validFrom: null, validTo: null, published: false });
 const dollars = (cents: number) => (cents / 100).toFixed(2);
 
 /** Exact prices and limits. Sophie quotes these word for word instead of searching passages. */
@@ -143,7 +143,7 @@ export function SophiePlanFactsPanel() {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">Exact prices, trial lengths and limits for the sales agent. Only published plans that are in force today are used, and the price is read out exactly as saved. Prices are in AUD.</p>
+      <p className="text-sm text-muted-foreground">Exact prices, trial lengths and limits for the sales agent. Only published plans that are in force today are used, and the price is read out exactly as saved. Prices are in AUD. A price is only said when it matches the Trade package with the same short code. Trade bills monthly packages every 28 days, so choose “Every 28 days” for those.</p>
       <Alert error={error} notice={notice} />
       <div className="grid overflow-hidden rounded-xl border bg-card md:grid-cols-[280px_1fr]">
         <aside className="border-b md:border-b-0 md:border-r">
