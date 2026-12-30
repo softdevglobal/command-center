@@ -62,6 +62,9 @@ const SuperAgentTab = lazy(() =>
 const SophieInboxTab = lazy(() =>
   import('@/tabs/SophieInboxTab').then((m) => ({ default: m.SophieInboxTab })),
 );
+const TrainingCentreTab = lazy(() =>
+  import('@/tabs/training-centre/TrainingCentreTab').then((m) => ({ default: m.TrainingCentreTab })),
+);
 const ChatTab = lazy(() => import('@/tabs/ChatTab').then((m) => ({ default: m.ChatTab })));
 const SmsTab = lazy(() => import('@/tabs/SmsTab').then((m) => ({ default: m.SmsTab })));
 const DIDMappingsTab = lazy(() =>
@@ -208,6 +211,7 @@ export default function DashboardPage({ session, permissions, onSignOut }: Dashb
       if (key === 'ai-agent-activity') return permissions.canViewAuditLogs;
       if (key === 'super-agent') return permissions.canViewAuditLogs;
       if (key === 'sophie-inbox') return permissions.canViewAuditLogs;
+      if (key === 'training-centre') return permissions.canViewAuditLogs;
       if (key === 'audit-logs') return permissions.canViewAuditLogs;
       if (key === 'attendance' || key === 'leave-requests' || key === 'shift-schedule') return permissions.canViewAttendanceTab;
       if (
@@ -810,6 +814,9 @@ export default function DashboardPage({ session, permissions, onSignOut }: Dashb
               )}
               {d.selectedTab === 'sophie-inbox' && (
                 <SophieInboxTab />
+              )}
+              {d.selectedTab === 'training-centre' && (
+                <TrainingCentreTab />
               )}
               {d.selectedTab === 'sales-suburbs' && (
                 <SalesAgentSuburbAssignmentTab

@@ -19,6 +19,7 @@ import {
   LogOut,
   MapPin,
   Mail,
+  GraduationCap,
   MessageSquare,
   MessageSquareText,
   Phone,
@@ -122,6 +123,7 @@ const NAV_ITEMS: SidebarEntry[] = [
   { kind: 'item', key: 'ai-agent-activity', label: 'AI Agent Activity', icon: Bot, perm: 'canViewAuditLogs' },
   { kind: 'item', key: 'super-agent', label: 'Super Agent', icon: ShieldCheck, perm: 'canViewAuditLogs' },
   { kind: 'item', key: 'sophie-inbox', label: 'Sophie Inbox', icon: Mail, perm: 'canViewAuditLogs' },
+  { kind: 'item', key: 'training-centre', label: 'Training Centre', icon: GraduationCap, perm: 'canViewAuditLogs' },
   { kind: 'item', key: 'audit-logs', label: 'Audit Logs', icon: History, perm: 'canViewAuditLogs' },
 ];
 
