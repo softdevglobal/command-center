@@ -50,6 +50,9 @@ export interface SophieBusinessKnowledgeInput {
   businessName: string;
   title: string;
   content: string;
+  source: string;
+  owner: string;
+  expiresAt: string | null;
   published: boolean;
 }
 
@@ -60,6 +63,9 @@ export interface SophieBusinessKnowledge {
   business_name: string;
   title: string;
   content: string;
+  fact_source: string;
+  fact_owner: string;
+  fact_expires_at: string | null;
   published: boolean;
   updated_at: string;
 }
@@ -80,7 +86,10 @@ export async function saveSophieBusinessKnowledge(id: string | null, input: Soph
   return request<SophieSaveResult>(path, { method: id ? 'PUT' : 'POST', body: JSON.stringify(input) });
 }
 
-export interface SophieKnowledgeVersion { id: string; savedAt: string; versionUpdatedAt: string; title: string; content: string; published: boolean }
+export interface SophieKnowledgeVersion {
+  id: string; savedAt: string; versionUpdatedAt: string; title: string; content: string;
+  source: string; owner: string; expiresAt: string | null; published: boolean;
+}
 
 export async function fetchSophieKnowledgeVersions(id: string): Promise<SophieKnowledgeVersion[]> {
   return (await request<{ data: SophieKnowledgeVersion[] }>(`/knowledge/${encodeURIComponent(id)}/versions`)).data;

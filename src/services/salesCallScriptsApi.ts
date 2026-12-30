@@ -1,6 +1,6 @@
 import { API_BASE, apiFetch } from '@/lib/api';
 
-/** The Call scripts page (Sophie Inbox). Talks to /api/super-admin/sales-call-scripts on the Command Center backend. */
+/** The Call scripts page in Business information. Talks to /api/super-admin/sales-call-scripts on the Command Center backend. */
 export interface ScriptRecord {
   id: string;
   callType: string;
