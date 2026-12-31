@@ -7,14 +7,14 @@ export type TrainingAction = 'approve' | 'reject' | 'retire';
 export interface TrainingLesson {
   lessonId: string;
   version: number;
+  revision: number;
   title: string;
   issue: string;
   lesson: string;
   sourceRef: string;
-  testResult: { passed?: boolean; cases?: { scenario: string; response: string }[] } | null;
   publishedAt: string | null;
   status: TrainingStatus;
-  coachingApprover: string | null;
+  publishedBy: string | null;
   reviewedBy: string | null;
   reviewedAt: string | null;
   reviewNote: string;
