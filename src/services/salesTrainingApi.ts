@@ -35,6 +35,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const fetchTrainingLessons = () => request<TrainingOverview>('/lessons');
 
+export const deleteTrainingLesson = (lesson: TrainingLesson) =>
+  request<TrainingOverview>(`/lessons/${encodeURIComponent(lesson.lessonId)}/versions/${lesson.version}`, { method: 'DELETE' });
+
 export const decideTrainingLesson = (lesson: TrainingLesson, action: TrainingAction, note: string) =>
   request<TrainingOverview>(`/lessons/${encodeURIComponent(lesson.lessonId)}/versions/${lesson.version}/${action}`, {
     method: 'POST',

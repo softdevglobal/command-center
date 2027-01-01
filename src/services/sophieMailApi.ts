@@ -86,6 +86,10 @@ export async function saveSophieBusinessKnowledge(id: string | null, input: Soph
   return request<SophieSaveResult>(path, { method: id ? 'PUT' : 'POST', body: JSON.stringify(input) });
 }
 
+export async function deleteSophieBusinessKnowledge(id: string): Promise<void> {
+  await request(`/knowledge/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}
+
 export interface SophieKnowledgeVersion {
   id: string; savedAt: string; versionUpdatedAt: string; title: string; content: string;
   source: string; owner: string; expiresAt: string | null; published: boolean;

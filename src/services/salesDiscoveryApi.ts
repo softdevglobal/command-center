@@ -73,7 +73,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   });
   let response: Response;
   try {
-    response = await Promise.race([apiFetch(`${URL}${path}`, {
+    response = await Promise.race([apiFetch(`${URL}${path === '/' ? '' : path}`, {
       ...init,
       signal: controller.signal,
       headers: { Accept: 'application/json', ...(init?.body ? { 'Content-Type': 'application/json' } : {}), ...init?.headers },
