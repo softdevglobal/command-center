@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowLeft, History, Plus, Save } from 'lucide-react';
+import { ArrowLeft, History, Plus, Save, Trash2 } from 'lucide-react';
 import {
-  fetchSophieBusinessKnowledge, fetchSophieKnowledgeVersions, restoreSophieKnowledgeVersion, saveSophieBusinessKnowledge,
+  deleteSophieBusinessKnowledge, fetchSophieBusinessKnowledge, fetchSophieKnowledgeVersions, restoreSophieKnowledgeVersion, saveSophieBusinessKnowledge,
   type SophieBusinessKnowledge, type SophieBusinessKnowledgeInput, type SophieKnowledgeVersion, type SophieSaveResult,
 } from '@/services/sophieMailApi';
 import { SophieGapsPanel, SophiePlanFactsPanel, SophieTestSearchPanel } from '@/tabs/SophieKnowledgeTools';
@@ -88,6 +88,20 @@ function SophieInformationEditor() {
     setNotice([base, ...extras].join(' '));
   };
 
+  const remove = async (row: SophieBusinessKnowledge) => {
+    const warning = row.published ? ' It will no longer be used for customer answers or sales calls.' : '';
+    if (!window.confirm(`Permanently delete "${row.title}" and its history?${warning}`)) return;
+    setSaving(true); setError(''); setNotice('');
+    try {
+      await deleteSophieBusinessKnowledge(row.id);
+      setEntries((previous) => previous.filter((entry) => entry.id !== row.id));
+      setEditorOpen(false); setEditingId(null);
+      setNotice(`Deleted "${row.title}".`);
+    } catch (err) { setError(err instanceof Error ? err.message : 'Could not delete business information.'); }
+    finally { setSaving(false); }
+  };
+  const editingRow = entries.find((entry) => entry.id === editingId);
+
   const showVersions = async () => {
     if (!editingId) return;
     setError('');
@@ -139,7 +153,8 @@ function SophieInformationEditor() {
         {loading && <p className="text-sm text-muted-foreground">Loading information…</p>}
         {!loading && !groupRows.length && <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">Nothing in {group.label.toLowerCase()} yet. Use the button above to add the first entry.</div>}
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {groupRows.map((row) => <button type="button" key={row.id} disabled={saving} onClick={() => edit(row)} className="flex flex-col rounded-xl border bg-card p-4 text-left hover:border-primary">
+          {groupRows.map((row) => <div key={row.id} className="flex flex-col rounded-xl border bg-card hover:border-primary">
+          <button type="button" disabled={saving} onClick={() => edit(row)} className="flex flex-1 flex-col p-4 pb-2 text-left">
             <span className="flex items-start justify-between gap-2"><span className="break-words text-sm font-semibold">{row.title}</span>
               <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs ${row.published ? 'bg-emerald-100 text-emerald-800' : 'bg-neutral-100 text-neutral-600'}`}>{row.published ? 'Published' : 'Draft'}</span></span>
             {row.scope === 'business' && <span className="mt-1 text-xs font-medium text-muted-foreground">{row.business_name}</span>}
@@ -147,7 +162,9 @@ function SophieInformationEditor() {
             {(row.scope === 'bms_pros' && (row.product === 'all' || row.product === 'trade')) && <span className="mt-3 text-xs text-muted-foreground">Source: {row.fact_source || 'Needs review'} · Owner: {row.fact_owner || 'Needs review'} · {row.fact_expires_at ? `Expires ${row.fact_expires_at}` : 'Keep forever'}</span>}
             {(row.scope !== 'bms_pros' || !['all', 'trade'].includes(row.product)) && row.fact_expires_at && <span className="mt-3 text-xs text-muted-foreground">Expires {row.fact_expires_at}</span>}
             <span className="mt-3 text-xs text-muted-foreground">Updated {new Date(row.updated_at).toLocaleDateString()}</span>
-          </button>)}
+          </button>
+          <button type="button" disabled={saving} onClick={() => void remove(row)} aria-label={`Delete ${row.title}`} className="mb-2 mr-2 inline-flex items-center gap-1 self-end rounded-lg px-2 py-1 text-xs text-red-700 hover:bg-red-50 disabled:opacity-50"><Trash2 className="h-3.5 w-3.5" /> Delete</button>
+          </div>)}
         </div>
       </div>}
       {editorOpen && <div className="rounded-xl border bg-card">
@@ -174,6 +191,7 @@ function SophieInformationEditor() {
           <div className="flex gap-2">
             <button type="submit" disabled={saving || loading} className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"><Save className="h-4 w-4" />{saving ? 'Saving…' : 'Save information'}</button>
             {editingId && <button type="button" disabled={saving} onClick={() => void showVersions()} className="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm"><History className="h-4 w-4" /> History</button>}
+            {editingRow && <button type="button" disabled={saving} onClick={() => void remove(editingRow)} className="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm text-red-700"><Trash2 className="h-4 w-4" /> Delete</button>}
           </div>
           {versions && <div className="space-y-2 rounded-lg border p-3">
             <p className="text-sm font-semibold">Earlier versions</p>

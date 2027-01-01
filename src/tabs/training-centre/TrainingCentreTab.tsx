@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   decideTrainingLesson,
+  deleteTrainingLesson,
   fetchTrainingLessons,
   type TrainingAction,
   type TrainingLesson,
@@ -60,6 +61,14 @@ function Lessons() {
     finally { setBusy(false); }
   };
 
+  const remove = async (lesson: TrainingLesson) => {
+    if (!window.confirm(`Permanently delete "${lesson.title}" version ${lesson.version}? It is also removed from Trade Coaching and cannot be restored.`)) return;
+    setBusy(true); setError('');
+    try { setOverview(await deleteTrainingLesson(lesson)); }
+    catch (err) { setError(err instanceof Error ? err.message : 'Could not delete the lesson.'); }
+    finally { setBusy(false); }
+  };
+
   const rows = overview?.lessons.filter(lesson => lesson.status === status) ?? [];
   const button = (lesson: TrainingLesson, action: TrainingAction, label: string) => (
     <button type="button" disabled={busy} onClick={() => void decide(lesson, action)} className="rounded-lg border px-3 py-1 text-sm disabled:opacity-50">{label}</button>
@@ -109,6 +118,7 @@ function Lessons() {
             {lesson.status === 'pending' && <>{button(lesson, 'approve', 'Publish to Tinara')}{button(lesson, 'reject', 'Reject')}</>}
             {lesson.status === 'active' && button(lesson, 'retire', 'Remove from Tinara')}
             {lesson.status === 'retired' && button(lesson, 'approve', 'Publish to Tinara')}
+            {lesson.status === 'rejected' && <button type="button" disabled={busy} onClick={() => void remove(lesson)} className="rounded-lg border px-3 py-1 text-sm text-red-700 disabled:opacity-50">Delete</button>}
           </div>
         </article>
       ))}
